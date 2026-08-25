@@ -1,0 +1,4466 @@
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,
+initial-scale=1.0,
+maximum-scale=1.0,
+user-scalable=no">
+
+<title>Pastpaper Hub</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+ html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    background: #ffffff;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* =========================
+   CANVAS
+========================= */
+
+ canvas {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    touch-action: none;
+
+    pointer-events: none;
+}
+
+/* =========================
+   TOP BAR
+========================= */
+
+.top-bar {
+
+    position: fixed;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 58px;
+
+    background: #000000;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 16px;
+
+    z-index: 20;
+
+    box-shadow:
+        0 2px 12px
+        rgba(0,0,0,0.3);
+        
+}
+   .top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 58px;
+
+    z-index: 9999;
+
+    background: #000;
+}
+
+ 
+
+/* =========================
+   LOGO AREA
+========================= */
+
+.logo {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    color: #ffffff;
+
+    font-family: Arial, sans-serif;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+
+    white-space: nowrap;
+}
+
+
+/* ROUND LOGO IMAGE */
+
+.logo img {
+
+    width: 32px;
+
+    height: 32px;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+    border: 1px solid #ffffff;
+
+    display: block;
+}
+
+
+/* =========================
+   BUTTON AREA
+========================= */
+
+.nav-buttons {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+}
+
+
+/* BUTTON */
+
+.nav-btn {
+
+    border: 1px solid #ffffff;
+
+    background: transparent;
+
+    color: #ffffff;
+
+    padding: 7px 11px;
+
+    border-radius: 5px;
+
+    font-family: Arial, sans-serif;
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    letter-spacing: 0.5px;
+
+    cursor: pointer;
+
+    transition: 0.25s;
+}
+
+
+/* JOIN NOW */
+
+.join-btn {
+
+    background: #ffffff;
+
+    color: #000000;
+}
+
+
+/* HOVER */
+
+.nav-btn:hover {
+
+    background: #ffffff;
+
+    color: #000000;
+}
+
+
+/* =========================
+   CONTENT
+========================= */
+
+.content {
+
+    position: relative;
+
+    z-index: 2;
+
+    text-align: center;
+
+    padding-top: 180px;
+
+    font-family: Arial, sans-serif;
+
+    pointer-events: none;
+}
+
+
+.content h1 {
+
+    color: #111;
+
+    font-size: 40px;
+}
+
+
+.content p {
+
+    color: #999;
+
+    margin-top: 10px;
+}
+
+</style>
+
+
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Paper Hub Character Test</title>
+
+ 
+
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     TOP NAVIGATION
+========================= -->
+
+<div class="top-bar">
+
+
+    <!-- LOGO -->
+
+    <div class="logo">
+
+        <img
+        src="IMG_20260825_121242_117.jpg"
+        alt="Pastpaper Hub Logo">
+
+        <span>
+            PAPER HUB
+        </span>
+
+    </div>
+
+
+    <!-- BUTTONS -->
+
+    <div class="nav-buttons">
+
+        <button class="nav-btn">
+            SIGN IN
+        </button>
+
+        <button class="nav-btn join-btn">
+            JOIN NOW
+        </button>
+
+    </div>
+
+
+</div>
+
+
+<!-- =========================
+     CANVAS
+========================= -->
+
+<canvas id="canvas"></canvas>
+
+
+<script>
+
+const canvas =
+document.getElementById("canvas");
+
+const ctx =
+canvas.getContext("2d");
+
+
+let particles = [];
+
+
+let mouse = {
+
+    x: null,
+
+    y: null,
+
+    active: false
+
+};
+
+
+/* =========================
+   CANVAS SIZE
+========================= */
+
+function resizeCanvas() {
+
+    canvas.width =
+    window.innerWidth;
+
+    canvas.height =
+    window.innerHeight;
+
+
+    particles = [];
+
+
+    for (let i = 0; i < 65; i++) {
+
+        particles.push({
+
+            x:
+            Math.random() *
+            canvas.width,
+
+            y:
+            Math.random() *
+            canvas.height,
+
+            vx:
+            (Math.random() - 0.5)
+            * 0.25,
+
+            vy:
+            (Math.random() - 0.5)
+            * 0.25,
+
+            size:
+            Math.random() *
+            1.4 + 0.5
+
+        });
+
+    }
+
+}
+
+
+resizeCanvas();
+
+
+window.addEventListener(
+    "resize",
+    resizeCanvas
+);
+
+
+/* =========================
+   TOUCH START
+========================= */
+
+function touchStart(e) {
+
+    e.preventDefault();
+
+    const touch =
+    e.touches[0];
+
+    mouse.x =
+    touch.clientX;
+
+    mouse.y =
+    touch.clientY;
+
+    mouse.active =
+    true;
+
+
+    for (let i = 0; i < 8; i++) {
+
+        const angle =
+        Math.random() *
+        Math.PI * 2;
+
+        const distance =
+        Math.random() * 60;
+
+
+        particles.push({
+
+            x:
+            mouse.x +
+            Math.cos(angle) *
+            distance,
+
+            y:
+            mouse.y +
+            Math.sin(angle) *
+            distance,
+
+            vx:
+            (Math.random() - 0.5)
+            * 0.5,
+
+            vy:
+            (Math.random() - 0.5)
+            * 0.5,
+
+            size:
+            Math.random() *
+            1.5 + 0.5
+
+        });
+
+    }
+
+}
+
+
+/* =========================
+   TOUCH MOVE
+========================= */
+
+function touchMove(e) {
+
+    e.preventDefault();
+
+    const touch =
+    e.touches[0];
+
+    mouse.x =
+    touch.clientX;
+
+    mouse.y =
+    touch.clientY;
+
+
+    particles.push({
+
+        x:
+        mouse.x +
+        (Math.random() - 0.5)
+        * 25,
+
+        y:
+        mouse.y +
+        (Math.random() - 0.5)
+        * 25,
+
+        vx:
+        (Math.random() - 0.5)
+        * 0.4,
+
+        vy:
+        (Math.random() - 0.5)
+        * 0.4,
+
+        size:
+        Math.random() *
+        1.2 + 0.4
+
+    });
+
+}
+
+
+/* =========================
+   TOUCH END
+========================= */
+
+function touchEnd() {
+
+    mouse.active =
+    false;
+
+}
+
+
+canvas.addEventListener(
+    "touchstart",
+    touchStart,
+    { passive: false }
+);
+
+canvas.addEventListener(
+    "touchmove",
+    touchMove,
+    { passive: false }
+);
+
+canvas.addEventListener(
+    "touchend",
+    touchEnd
+);
+
+
+/* =========================
+   ANIMATION
+========================= */
+
+function animate() {
+
+    ctx.clearRect(
+
+        0,
+        0,
+        canvas.width,
+        canvas.height
+
+    );
+    
+    /* MOVE PARTICLES */
+
+    for (
+        let i = 0;
+        i < particles.length;
+        i++
+    ) {
+
+        let p =
+        particles[i];
+
+
+        p.x += p.vx;
+
+        p.y += p.vy;
+
+
+        /* TOUCH ATTRACTION */
+
+        if (mouse.active) {
+
+            let dx =
+            mouse.x - p.x;
+
+            let dy =
+            mouse.y - p.y;
+
+            let distance =
+            Math.sqrt(
+                dx * dx +
+                dy * dy
+            );
+
+
+            if (distance < 180) {
+
+                let force =
+                (180 - distance)
+                / 180;
+
+
+                p.vx +=
+                dx *
+                force *
+                0.001;
+
+
+                p.vy +=
+                dy *
+                force *
+                0.001;
+
+            }
+
+        }
+
+
+        /* EDGES */
+
+        if (
+            p.x < 0 ||
+            p.x > canvas.width
+        ) {
+
+            p.vx *= -1;
+
+        }
+
+
+        if (
+            p.y < 0 ||
+            p.y > canvas.height
+        ) {
+
+            p.vy *= -1;
+
+        }
+
+
+        /* PARTICLE */
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+
+            p.x,
+            p.y,
+            p.size,
+            0,
+            Math.PI * 2
+
+        );
+
+
+        ctx.fillStyle =
+        "rgba(80,80,80,0.28)";
+
+
+        ctx.fill();
+
+    }
+
+
+    /* =====================
+       WEB LINES
+    ===================== */
+
+    for (
+        let i = 0;
+        i < particles.length;
+        i++
+    ) {
+
+        for (
+            let j = i + 1;
+            j < particles.length;
+            j++
+        ) {
+
+            let a =
+            particles[i];
+
+            let b =
+            particles[j];
+
+
+            let dx =
+            a.x - b.x;
+
+            let dy =
+            a.y - b.y;
+
+
+            let distance =
+            Math.sqrt(
+                dx * dx +
+                dy * dy
+            );
+
+
+            if (distance < 95) {
+
+                let opacity =
+                (1 - distance / 95)
+                * 0.18;
+
+
+                ctx.beginPath();
+
+
+                ctx.moveTo(
+                    a.x,
+                    a.y
+                );
+
+
+                ctx.lineTo(
+                    b.x,
+                    b.y
+                );
+
+
+                ctx.strokeStyle =
+                "rgba(60,60,60,"
+                + opacity +
+                ")";
+
+
+                ctx.lineWidth =
+                0.6;
+
+
+                ctx.stroke();
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================
+       TOUCH WEB
+    ===================== */
+
+    if (mouse.active) {
+
+        for (
+            let p of particles
+        ) {
+
+            let dx =
+            mouse.x - p.x;
+
+            let dy =
+            mouse.y - p.y;
+
+
+            let distance =
+            Math.sqrt(
+                dx * dx +
+                dy * dy
+            );
+
+
+            if (distance < 150) {
+
+                let opacity =
+                (1 - distance / 150)
+                * 0.25;
+
+
+                ctx.beginPath();
+
+
+                ctx.moveTo(
+                    mouse.x,
+                    mouse.y
+                );
+
+
+                ctx.lineTo(
+                    p.x,
+                    p.y
+                );
+
+
+                ctx.strokeStyle =
+                "rgba(0,0,0,"
+                + opacity +
+                ")";
+
+
+                ctx.lineWidth =
+                0.7;
+
+
+                ctx.stroke();
+
+            }
+
+        }
+
+    }
+
+
+    requestAnimationFrame(
+        animate
+    );
+
+}
+
+
+animate();
+
+</script>
+<div class="profile-header">
+
+    <div class="cover-photo">
+        <img src="IMG_20260825_121230_710.jpg" alt="Cover">
+    </div>
+
+    <div class="profile-photo">
+        <img src="IMG_20260825_121242_117.jpg" alt="Profile">
+    </div>
+
+</div>
+
+<canvas id="canvas"></canvas>
+  <style>
+ 
+    .profile-header {
+    position: fixed;
+    top: 58px;
+    left: 0;
+    width: 100%;
+    height: 230px;
+    z-index: 10;
+
+    pointer-events: none;
+    }
+
+.cover-photo {
+    width: 100%;
+    height: 170px;
+    overflow: hidden;
+}
+
+.cover-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+.profile-photo {
+    position: absolute;
+    left: 22px;
+    bottom: 0;
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 5px solid white;
+    pointer-events: none;
+}
+
+.profile-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+ 
+    </style>
+<div class="profile-info">
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+
+    <h2>Paper Hub</h2>
+
+    <p class="description">Paper Hub provides everything you need for your studies and examinations, including past papers, study notes, educational videos, model papers, and other useful learning resources. Explore our website and find the resources you need to prepare with confidence.</p>
+    
+
+
+</div>
+     <div>
+         <br><br><br><br>
+         <br><br><br><br><br>
+         
+      <div class="chat-buttons">
+
+    <a href="https://wa.me/94786950167"
+       target="_blank"
+       class="chat-btn">
+        <img src="Ninja-png-1754178893-8213164.png"
+     alt="WhatsApp"
+     class="chat-icon">
+        WhatsApp Chat
+    </a>
+
+    <a href="https://t.me/kavindudulaj"
+       target="_blank"
+       class="chat-btn">
+        <img src="vecteezy_telegram-circle-black-logo-icon-telegram-app-editable-svg_65386675.png"
+     alt="Telegram"
+     class="chat-icon">
+        Telegram Chat
+    </a>
+
+</div>
+   </div>
+   </div>
+   
+   <style>
+       .chat-buttons {
+    width: 99%;
+
+    display: flex;
+
+    gap: 10px;
+
+    margin-top: 18px;
+}
+
+.chat-btn {
+    flex: 1;
+
+    height: 42px;
+
+    background: #000000;
+
+    color: #ffffff;
+
+    border: 1px solid #333;
+
+    border-radius: 7px;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    animation: buttonPulse 5s ease-in-out infinite;
+}
+
+
+/* දෙවැනි button එක ටිකක් වෙනස් වේලාවක animate වෙයි */
+
+.chat-btn:nth-child(2) {
+    animation-delay: 1s;
+}
+
+
+@keyframes buttonPulse {
+
+    0% {
+        opacity: 0.55;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.55;
+    }
+
+}
+   </style>
+   
+   
+    <style>.description {
+    width: 90%;
+    text-align: left;
+    font-size: 12px;
+    line-height: 18px;
+    color: #555;
+}</style>
+        
+    
+    <style>
+        .profile-info {
+    position: absolute;
+
+    left: 22px;
+    top: 185px;
+
+    text-align: left;
+
+    font-family: Arial, sans-serif;
+}
+
+.profile-info h2 {
+    color: #111;
+
+    font-size: 20px;
+
+    margin-bottom: 5px;
+}
+
+.profile-info p {
+    color: #777;
+
+    font-size: 11px;
+
+    line-height: 17px;
+
+    margin: 0;
+}
+    .chat-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.chat-btn img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+    
+    </style>
+    
+    
+    
+    <div class="more-menu">
+        <br>
+        <br>
+        <br>
+    <button class="more-btn" onclick="toggleMenu()">•••</button>
+
+    <div class="menu-options" id="menuOptions">
+        <button>🔍 Search</button>
+        <button>Login</button>
+        <button onclick="shareWebsite()">Share Website</button>
+</div>
+    </div>
+    <style>
+    /* =========================
+   THREE DOT MENU
+========================= */
+
+ .more-menu {
+    position: absolute;
+    right: 18px;
+    top: 178px;
+
+    z-index: 9999;
+
+    pointer-events: none;
+}
+
+.more-btn,
+.menu-options {
+    pointer-events: auto;
+}
+/* THREE DOT BUTTON */
+
+.more-btn {
+    width: 40px;
+    height: 32px;
+
+    border: 1px solid #ddd;
+    border-radius: 7px;
+
+    background: #ffffff;
+    color: #000000;
+
+    font-size: 17px;
+    font-weight: bold;
+
+    letter-spacing: 2px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+}
+
+
+/* MENU */
+
+.menu-options {
+    display: none;
+
+    position: absolute;
+
+    right: 0;
+    top: 40px;
+
+    flex-direction: row;
+
+    gap: 6px;
+
+    white-space: nowrap;
+
+    z-index: 10000;
+}
+
+
+/* SHOW MENU */
+
+.menu-options.show {
+    display: flex;
+}
+
+
+/* MENU BUTTONS */
+
+.menu-options button {
+    height: 34px;
+
+    padding: 0 11px;
+
+    border: 1px solid #ddd;
+    border-radius: 7px;
+
+    background: #ffffff;
+    color: #111111;
+
+    font-size: 11px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 3px 10px
+        rgba(0,0,0,0.15);
+}
+
+
+/* BUTTON PRESS */
+
+.menu-options button:active {
+    transform: scale(0.96);
+}
+
+
+/* =========================
+   PROFILE HEADER
+========================= */
+
+.profile-header {
+    position: relative;
+
+    width: 100%;
+}
+    </style>
+    <script>
+        function toggleMenu() {
+
+    const menu =
+    document.getElementById("menuOptions");
+
+    menu.classList.toggle("show");
+
+}
+
+
+function shareWebsite() {
+
+    if (navigator.share) {
+
+        navigator.share({
+
+            title: "Paper Hub",
+
+            text:
+            "Check out Paper Hub!",
+
+            url:
+            window.location.href
+
+        });
+
+    } else {
+
+        alert(
+            "Copy the website link and share it."
+        );
+
+    }
+
+}
+    </script>
+    
+<!-- මෙතන Search Bar එක තියෙනවා -->
+    
+    
+<div class="search-section">
+
+    <input
+        type="search"
+        id="searchInput"
+        placeholder="Search Past Papers, Notes..."
+    >
+
+    <button type="button" onclick="searchContent()">🔍</button>
+</div>
+
+<div id="searchResults"></div>
+<style>
+     .search-section {
+    position: relative;
+    z-index: 1000;
+
+    width: 100%;
+    max-width: 1100px;
+
+    margin: 25px auto;
+    padding: 0 5%;
+
+    display: flex;
+    gap: 8px;
+}
+ .search-section input {
+    position: relative;
+    z-index: 1001;
+
+    pointer-events: auto;
+
+    flex: 1;
+}
+.search-section button {
+    width: 50px;
+    height: 45px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #000;
+    color: #fff;
+
+    font-size: 18px;
+
+    cursor: pointer;
+}
+
+#searchResults {
+    width: 90%;
+    max-width: 1000px;
+
+    margin: 0 auto;
+}
+</style>
+<!-- =================================
+     මෙතන තමයි SEARCH RESULTS
+     add කරන්න ඕනේ
+================================= -->
+<script>
+    function searchContent() {
+
+    const query =
+        document
+        .getElementById("searchInput")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const results =
+        document.getElementById("searchResults");
+
+    if (query === "") {
+
+        results.innerHTML =
+            "<p>Please enter something to search.</p>";
+
+        return;
+    }
+
+    // දැනට example result එකක්
+    results.innerHTML =
+        "<p>Searching for: <b>"
+        + query
+        + "</b></p>";
+}
+</script>
+<!-- ==========================================
+     LOGIN / SIGN-IN SYSTEM
+     
+     මේ කොටසෙන් website එකට ඇතුල් වීම,
+     Sign In, Join Now, Google, Apple
+     සහ Skip options පාලනය කරයි.
+     
+     LOGIN UI + LOGIN BUTTONS
+     ========================================== -->
+     <!-- =========================
+     LOGIN / SIGN-IN POPUP
+========================= -->
+
+<div id="loginOverlay">
+
+    <div class="loginBox">
+
+        <!-- CLOSE BUTTON -->
+        <button class="closeLogin"
+                onclick="closeLogin()">×</button>
+
+        <div class="loginLogo">
+            PAPER HUB
+        </div>
+
+        <h2>Welcome to Paper Hub</h2>
+
+        <p class="loginText">
+            Sign in to continue
+        </p>
+
+
+        <!-- GOOGLE -->
+        <button class="socialLogin googleLogin">
+            <span class="googleIcon">G</span>
+            Continue with Google
+        </button>
+
+
+        <!-- APPLE -->
+        <button class="socialLogin appleLogin">
+            <span class="appleIcon">●</span>
+            Continue with Apple
+        </button>
+
+
+        <!-- DIVIDER -->
+        <div class="loginDivider">
+            <span></span>
+            <p>or</p>
+            <span></span>
+        </div>
+
+
+        <!-- EMAIL -->
+        <input
+            class="loginInput"
+            type="email"
+            placeholder="Email"
+        >
+
+
+        <!-- PASSWORD -->
+        <input
+            class="loginInput"
+            type="password"
+            placeholder="Password"
+        >
+
+
+        <!-- SIGN IN -->
+        <button class="signInButton"
+        onclick="completeLogin()">
+    Sign In
+</button>
+
+
+        <!-- JOIN -->
+        <p class="joinText">
+            Don't have an account?
+            <button class="joinButton">
+                Join Now
+            </button>
+        </p>
+
+
+        <!-- SKIP -->
+        <button class="skipButton"
+                onclick="closeLogin()">
+            Skip for now
+        </button>
+
+    </div>
+
+</div>
+<style>
+    /* ==========================================
+   LOGIN / SIGN-IN SYSTEM
+   Login popup එකේ design සහ buttons
+========================================== */
+/* =========================
+   LOGIN POPUP
+========================= */
+
+#loginOverlay {
+    position: fixed;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: rgba(0, 0, 0, 0.72);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    z-index: 99999;
+}
+
+
+/* LOGIN BOX */
+
+.loginBox {
+    position: relative;
+
+    width: min(100%, 390px);
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    padding: clamp(25px, 6vw, 40px);
+
+    background: #ffffff;
+
+    border-radius: 20px;
+
+    text-align: center;
+
+    box-shadow:
+        0 20px 60px
+        rgba(0,0,0,0.3);
+}
+
+
+/* CLOSE */
+
+.closeLogin {
+    position: absolute;
+
+    top: 10px;
+    right: 12px;
+
+    width: 35px;
+    height: 35px;
+
+    border: none;
+
+    background: transparent;
+
+    font-size: 28px;
+
+    color: #555;
+
+    cursor: pointer;
+}
+
+
+/* LOGO */
+
+.loginLogo {
+    font-family: Arial, sans-serif;
+
+    font-size: clamp(16px, 4vw, 22px);
+
+    font-weight: 800;
+
+    letter-spacing: 3px;
+
+    color: #000;
+
+    margin-bottom: 20px;
+}
+
+
+/* TITLE */
+
+.loginBox h2 {
+    margin: 0;
+
+    font-size: clamp(20px, 5vw, 27px);
+
+    color: #111;
+}
+
+
+/* TEXT */
+
+.loginText {
+    margin: 8px 0 22px;
+
+    color: #777;
+
+    font-size: 13px;
+}
+
+
+/* SOCIAL BUTTONS */
+
+.socialLogin {
+    width: 100%;
+
+    height: 46px;
+
+    margin-bottom: 10px;
+
+    border-radius: 9px;
+
+    border: 1px solid #ddd;
+
+    background: #fff;
+
+    color: #111;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    transition: 0.2s;
+}
+
+
+.socialLogin:active {
+    transform: scale(0.97);
+}
+
+
+/* GOOGLE */
+
+.googleIcon {
+    font-weight: bold;
+
+    font-size: 17px;
+}
+
+
+/* APPLE */
+
+.appleIcon {
+    font-size: 15px;
+}
+
+
+/* DIVIDER */
+
+.loginDivider {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin: 18px 0;
+}
+
+
+.loginDivider span {
+    flex: 1;
+
+    height: 1px;
+
+    background: #ddd;
+}
+
+
+.loginDivider p {
+    margin: 0;
+
+    color: #999;
+
+    font-size: 12px;
+}
+
+
+/* INPUTS */
+
+.loginInput {
+    width: 100%;
+
+    height: 45px;
+
+    margin-bottom: 10px;
+
+    padding: 0 13px;
+
+    border: 1px solid #ddd;
+
+    border-radius: 9px;
+
+    outline: none;
+
+    font-size: 13px;
+
+    background: #fafafa;
+}
+
+
+.loginInput:focus {
+    border-color: #111;
+
+    background: #fff;
+}
+
+
+/* SIGN IN */
+
+.signInButton {
+    width: 100%;
+
+    height: 46px;
+
+    margin-top: 5px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background: #000;
+
+    color: #fff;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+
+/* JOIN */
+
+.joinText {
+    margin-top: 18px;
+
+    color: #777;
+
+    font-size: 12px;
+}
+
+
+.joinButton {
+    border: none;
+
+    background: none;
+
+    color: #000;
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+/* SKIP */
+
+.skipButton {
+    margin-top: 15px;
+
+    border: none;
+
+    background: transparent;
+
+    color: #777;
+
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+
+.skipButton:hover {
+    color: #000;
+}
+
+
+/* =========================
+   SMALL PHONES
+========================= */
+
+@media (max-width: 360px) {
+
+    .loginBox {
+        padding: 22px 17px;
+    }
+
+    .socialLogin,
+    .signInButton {
+        height: 43px;
+    }
+
+}
+</style>
+<script>
+    /* ==========================================
+   LOGIN / SIGN-IN SYSTEM
+   Login popup එක open/close කිරීම සහ
+   login actions සඳහා functions
+========================================== */
+/* =========================
+   LOGIN POPUP
+========================= */
+
+  function closeLogin() {
+    document.getElementById("loginOverlay").style.display = "none";
+
+    // Skip කළා නම් login status save කරන්නේ නැහැ
+    // ඒ නිසා නැවත website එකට ආවොත් guide එක පෙන්වයි
+
+    startPaperHubGuide();
+}
+
+
+function completeLogin() {
+
+    // User ඇත්තටම login වුණා කියලා save කරනවා
+    localStorage.setItem("paperHubLoggedIn", "true");
+
+    // Login වෙලා සිටින userට guide එක පළමු වතාවට විතරයි
+    if (!localStorage.getItem("paperHubGuideShown")) {
+
+        startPaperHubGuide();
+
+    } else {
+
+        document.getElementById("paperGuide").style.display = "none";
+
+    }
+}
+</script>
+ <!-- PAPER HUB PHOTO CARDS -->
+
+<div class="paper-photo-row">
+
+    <!-- PHOTO 01 -->
+
+    <div class="paper-photo-item">
+
+        <a
+            href="page01.html"
+            class="paper-photo-card">
+
+            <img
+                src="Picsart_26-08-25_18-20-40-635.jpg"
+                alt="O/L Exam ">
+
+        </a>
+
+        <div class="paper-photo-title">
+            O/L Exam 
+        </div>
+
+    </div>
+
+
+    <!-- PHOTO 02 -->
+
+    <div class="paper-photo-item">
+
+        <a
+            href="page02.html"
+            class="paper-photo-card">
+
+            <img
+                src="Picsart_26-08-25_18-21-19-276.jpg"
+                alt="A/L Exam  ">
+
+        </a>
+
+        <div class="paper-photo-title">
+            A/L Exam 
+        </div>
+
+    </div>
+
+</div>
+<style>
+    .paper-photo-row {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    padding: 30px 15px;
+}
+
+.paper-photo-card {
+    width: 280px;
+    aspect-ratio: 16 / 10;
+
+    display: block;
+    overflow: hidden;
+
+    border-radius: 22px;
+
+    text-decoration: none;
+
+    will-change: transform;
+
+     transition: transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.paper-photo-card img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    border-radius: inherit;
+
+    pointer-events: none;
+}
+
+
+/* TOUCH / MOUSE EFFECT */
+
+.paper-photo-card:hover {
+    transform:
+        scale(1.07)
+        rotate(-3deg);
+
+    box-shadow:
+        0 15px 35px
+        rgba(0,0,0,0.25);
+}
+
+
+/* PHONE */
+
+@media (max-width: 600px) {
+
+    .paper-photo-row {
+        gap: 10px;
+        padding: 25px 10px;
+    }
+
+    .paper-photo-card {
+        width:
+            calc(50vw - 18px);
+
+        border-radius: 16px;
+    }
+
+}
+
+
+/* TOUCH */
+
+@media (hover: none) {
+
+    .paper-photo-card:active {
+        transform:
+            scale(1.07)
+            rotate(-3deg);
+
+        box-shadow:
+            0 15px 35px
+            rgba(0,0,0,0.25);
+    }
+
+}
+/* PHOTO TITLE */
+
+.paper-photo-item {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+}
+
+
+.paper-photo-title {
+
+    margin-top: 12px;
+
+    font-family: Arial, sans-serif;
+
+    font-size: 17px;
+
+    font-weight: 700;
+
+    letter-spacing: 0.8px;
+
+    color: #222;
+
+    text-align: center;
+
+    transition:
+        transform 0.3s ease,
+        opacity 0.3s ease;
+
+}
+
+
+.paper-photo-item:hover
+.paper-photo-title {
+
+    transform:
+        translateY(-3px);
+
+    opacity: 0.85;
+
+}
+
+
+@media (max-width: 600px) {
+
+    .paper-photo-title {
+
+        font-size: 13px;
+
+        margin-top: 8px;
+
+    }
+    
+    .paper-photo-card {
+    position: relative;
+    z-index: 50;
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.paper-photo-card:active {
+    transform: scale(1.08) rotate(-3deg);
+
+    box-shadow:
+        0 15px 35px rgba(0,0,0,0.25);
+}
+
+}
+</style>
+ <script>
+ <script>
+
+const photoCards = document.querySelectorAll(".paper-photo-card");
+
+let motionStarted = false;
+
+function movePhotos(event) {
+
+    const x = event.gamma || 0;
+    const y = event.beta || 45;
+
+    const moveX = Math.max(-8, Math.min(8, x));
+    const moveY = Math.max(-6, Math.min(6, y - 45));
+
+    photoCards.forEach((card, index) => {
+
+        const direction = index % 2 === 0 ? 1 : -1;
+
+        card.style.transform =
+            "translate(" +
+            (moveX * direction * 0.5) + "px, " +
+            (moveY * 0.4) + "px) " +
+            "rotate(" +
+            (moveX * direction * 0.25) +
+            "deg)";
+
+    });
+}
+
+
+function startMotion() {
+
+    if (motionStarted) return;
+
+    motionStarted = true;
+
+    window.addEventListener(
+        "deviceorientation",
+        movePhotos
+    );
+}
+
+
+document.addEventListener(
+    "touchstart",
+    startMotion,
+    { once: true }
+);
+
+</script>
+ </script>
+ <!-- PAPER HUB WELCOME GUIDE -->
+
+<div id="paperGuide">
+
+    <div id="paperGuideOverlay"></div>
+
+    <div id="paperGuideBox">
+
+        <button id="paperGuideClose">×</button>
+
+        <img
+            id="paperGuideCharacter"
+            src="b35b8e101e620b480e759ab571c97dc5.png"
+            alt="Paper Hub">
+
+        <div id="paperGuideSpeech">
+            <span id="paperGuideMessage"></span>
+        </div>
+
+    </div>
+
+</div>
+<style>
+    /* ==========================================
+   PAPER HUB WELCOME GUIDE
+========================================== */
+
+#paperGuide {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: none;
+}
+
+#paperGuideOverlay {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(0,0,0,0.30);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+
+/* GUIDE */
+
+#paperGuideBox {
+    position: absolute;
+
+    left: 18px;
+    bottom: 18px;
+
+    width: 560px;
+    max-width: calc(100vw - 36px);
+
+    height: 430px;
+
+    pointer-events: none;
+}
+
+
+/* CHARACTER */
+
+#paperGuideCharacter {
+    position: absolute;
+
+    left: 0;
+    bottom: 0;
+
+    width: 300px;
+
+    opacity: 0;
+
+    transform:
+        translateX(-250px)
+        scale(0.8);
+
+    animation:
+        paperGuideIn
+        1s
+        cubic-bezier(.17,.67,.35,1.25)
+        forwards;
+}
+
+
+@keyframes paperGuideIn {
+
+    0% {
+        opacity: 0;
+        transform:
+            translateX(-250px)
+            scale(0.8);
+    }
+
+    70% {
+        opacity: 1;
+        transform:
+            translateX(10px)
+            scale(1.05);
+    }
+
+    100% {
+        opacity: 1;
+        transform:
+            translateX(0)
+            scale(1);
+    }
+}
+
+
+/* SPEECH */
+
+#paperGuideSpeech {
+    position: absolute;
+
+    left: 205px;
+    bottom: 245px;
+
+    width: 335px;
+
+    padding: 22px 25px;
+
+    background: white;
+    color: #111;
+
+    border-radius: 25px;
+
+    font-family: Arial, sans-serif;
+
+    font-size: 17px;
+    line-height: 1.6;
+
+    box-shadow:
+        0 15px 45px
+        rgba(0,0,0,0.25);
+
+    opacity: 0;
+
+    transform:
+        translateY(20px)
+        scale(0.9);
+
+    animation:
+        paperSpeechIn
+        0.6s
+        0.8s
+        ease-out
+        forwards;
+}
+
+
+@keyframes paperSpeechIn {
+
+    from {
+        opacity: 0;
+        transform:
+            translateY(20px)
+            scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform:
+            translateY(0)
+            scale(1);
+    }
+}
+
+
+/* BUBBLE TAIL */
+
+#paperGuideSpeech::after {
+    content: "";
+
+    position: absolute;
+
+    left: 30px;
+    bottom: -12px;
+
+    width: 24px;
+    height: 24px;
+
+    background: white;
+
+    transform: rotate(45deg);
+}
+
+
+/* CLOSE BUTTON */
+
+#paperGuideClose {
+    position: absolute;
+
+    right: 0;
+    top: 0;
+
+    width: 44px;
+    height: 44px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: white;
+    color: #222;
+
+    font-size: 28px;
+
+    cursor: pointer;
+
+    pointer-events: auto;
+
+    z-index: 10;
+
+    box-shadow:
+        0 6px 20px
+        rgba(0,0,0,0.25);
+}
+
+
+/* PHONE */
+
+@media (max-width: 600px) {
+
+    #paperGuideBox {
+        left: 8px;
+        bottom: 10px;
+
+        width: calc(100vw - 16px);
+        height: 330px;
+    }
+
+    #paperGuideCharacter {
+        width: 205px;
+    }
+
+    #paperGuideSpeech {
+        left: 125px;
+        bottom: 175px;
+
+        width: 220px;
+
+        padding: 15px 17px;
+
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    #paperGuideClose {
+        width: 38px;
+        height: 38px;
+
+        font-size: 23px;
+    }
+}
+</style>
+<script>
+    /* ==========================================
+   PAPER HUB WELCOME GUIDE
+========================================== */
+
+const paperGuide =
+    document.getElementById("paperGuide");
+
+const paperGuideMessage =
+    document.getElementById("paperGuideMessage");
+
+const paperGuideClose =
+    document.getElementById("paperGuideClose");
+
+
+const guideMessages = [
+
+    "Welcome to Paper Hub! 👋",
+
+    "Looking for something? Use the search bar above to find what you need.",
+
+    "You can find A/L Past Papers and other useful examination resources here.",
+
+    "You can also explore Notes and other study materials available on Paper Hub.",
+
+    "Use the search bar anytime to quickly find the resource you are looking for.",
+
+    "Take your time and explore Paper Hub. We hope it helps with your studies! 📚",
+
+    "Thank you for visiting Paper Hub. Come back again! ❤️"
+
+];
+
+
+let guideIndex = 0;
+
+
+/* ==========================================
+   START GUIDE
+========================================== */
+
+ function startPaperHubGuide() {
+
+    const loggedIn =
+        localStorage.getItem("paperHubLoggedIn") === "true";
+
+    const guideShown =
+        localStorage.getItem("paperHubGuideShown") === "true";
+
+    if (loggedIn && guideShown) {
+        return;
+    }
+
+    paperGuide.style.display = "block";
+
+    showGuideMessage();
+}
+
+/* ==========================================
+   MESSAGE
+========================================== */
+
+function showGuideMessage() {
+
+    paperGuideMessage.style.opacity = "0";
+
+
+    setTimeout(function() {
+
+        paperGuideMessage.textContent =
+            guideMessages[guideIndex];
+
+        paperGuideMessage.style.opacity = "1";
+
+
+        guideIndex++;
+
+
+        if (
+            guideIndex <
+            guideMessages.length
+        ) {
+
+            /* Next message */
+
+            setTimeout(
+                showGuideMessage,
+                8500
+            );
+
+        } else {
+
+            /* Automatically close */
+
+            setTimeout(
+                closePaperHubGuide,
+                6000
+            );
+
+        }
+
+    }, 400);
+}
+
+
+/* ==========================================
+   CLOSE BUTTON
+========================================== */
+
+paperGuideClose.addEventListener(
+    "click",
+    closePaperHubGuide
+);
+
+
+function closePaperHubGuide() {
+
+    paperGuide.style.opacity = "0";
+
+    paperGuide.style.transition =
+        "opacity 0.5s ease";
+
+
+    setTimeout(function() {
+
+        paperGuide.style.display = "none";
+
+        localStorage.setItem(
+            "paperHubGuideShown",
+            "true"
+        );
+
+    }, 500);
+}
+</script>
+<!-- VIDEO / MUSIC PHOTO CARDS -->
+<div class="paper-photo-row">
+
+    <div class="paper-photo-item">
+
+       <a href="video.html" class="paper-photo-card" onclick="openCard(event, this)">
+
+            <img
+                src="Picsart_26-08-25_20-18-30-116.jpg"
+                alt="Video">
+
+        </a>
+
+        <div class="paper-photo-title">
+            VIDEO
+        </div>
+
+    </div>
+
+
+    <div class="paper-photo-item">
+
+         <a href="music.html" class="paper-photo-card" onclick="openCard(event, this)">
+
+            <img
+                src="Picsart_26-08-25_20-18-01-127.jpg"
+                alt="Music">
+
+        </a>
+
+        <div class="paper-photo-title">
+            MUSIC
+        </div>
+
+    </div>
+
+</div>
+<script>
+
+function openCard(event, card) {
+
+    event.preventDefault();
+
+    card.classList.add("card-touch");
+
+    setTimeout(function () {
+        window.location.href = card.href;
+    }, 300);
+}
+
+</script>
+<style>
+
+.paper-photo-card {
+    display: block;
+
+    overflow: hidden;
+
+    border-radius: 22px;
+
+    text-decoration: none;
+
+    transform: scale(1) rotate(0deg);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+
+    will-change: transform;
+}
+
+
+/* COMPUTER / MOUSE */
+
+.paper-photo-card:hover {
+    transform:
+        scale(1.08)
+        rotate(-3deg);
+
+    box-shadow:
+        0 15px 35px rgba(0,0,0,0.25);
+}
+
+
+/* PHONE TOUCH */
+
+.paper-photo-card:active {
+    transform:
+        scale(1.08)
+        rotate(-3deg);
+
+    box-shadow:
+        0 15px 35px rgba(0,0,0,0.25);
+}
+
+
+/* IMAGE */
+
+.paper-photo-card img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    border-radius: inherit;
+
+    pointer-events: none;
+}
+  .paper-photo-card.card-touch {
+    transform: scale(1.08) rotate(-3deg);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+}
+
+.paper-photo-card {
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+</style>
+<!-- ==============================
+     VALUE OF EDUCATION
+============================== -->
+
+<section class="education-value">
+
+    <div class="education-glow"></div>
+
+    <div class="education-content">
+
+        <div class="education-label">
+            PAPER HUB • EDUCATION
+        </div>
+
+        <h2 class="education-title">
+            The Value of Education
+        </h2>
+
+        <div class="education-line"></div>
+
+        <p class="education-text">
+            Education is one of the most valuable things a person can
+            gain in life. It gives us knowledge, develops our thinking,
+            builds confidence, and helps us understand the world around
+            us. Education is not only about passing examinations or
+            getting good grades; it is about learning how to think,
+            solve problems, make better decisions, and face challenges
+            with confidence. Every lesson we learn can become a step
+            towards a better future. With the right knowledge,
+            determination, and continuous learning, we can discover our
+            abilities, achieve our goals, and create opportunities for
+            ourselves and others. Paper Hub is created to make useful
+            educational resources easier to find, so students can spend
+            more time learning, improving, and preparing for their
+            future.
+        </p>
+
+        <div class="education-bottom">
+            <span>LEARN</span>
+            <span>GROW</span>
+            <span>ACHIEVE</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<style>
+
+/* ==============================
+   EDUCATION SECTION
+============================== */
+
+.education-value {
+
+    position: relative;
+
+    width: 100%;
+
+    padding: 80px 20px;
+
+    margin-top: 60px;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffffff,
+            #f4f4f4,
+            #ffffff
+        );
+
+    border-top:
+        1px solid rgba(0,0,0,0.08);
+
+    border-bottom:
+        1px solid rgba(0,0,0,0.08);
+
+}
+
+
+/* MOVING LIGHT */
+
+.education-glow {
+
+    position: absolute;
+
+    width: 280px;
+    height: 280px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(0,0,0,0.10),
+            transparent 70%
+        );
+
+    top: 50%;
+    left: 50%;
+
+    transform:
+        translate(-50%, -50%);
+
+    animation:
+        educationGlow
+        6s
+        ease-in-out
+        infinite;
+
+}
+
+
+@keyframes educationGlow {
+
+    0%,100% {
+
+        transform:
+            translate(-50%, -50%)
+            scale(0.8);
+
+        opacity: 0.4;
+
+    }
+
+    50% {
+
+        transform:
+            translate(-50%, -50%)
+            scale(1.4);
+
+        opacity: 0.8;
+
+    }
+
+}
+
+
+/* CONTENT */
+
+.education-content {
+
+    position: relative;
+
+    z-index: 2;
+
+    max-width: 850px;
+
+    margin: auto;
+
+    text-align: center;
+
+}
+
+
+/* SMALL LABEL */
+
+.education-label {
+
+    font-family: Arial, sans-serif;
+
+    font-size: 10px;
+
+    letter-spacing: 4px;
+
+    font-weight: 700;
+
+    color: #888;
+
+    margin-bottom: 15px;
+
+    animation:
+        labelFade
+        3s
+        ease-in-out
+        infinite;
+
+}
+
+
+@keyframes labelFade {
+
+    0%,100% {
+        opacity: 0.45;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+}
+
+
+/* TITLE */
+
+.education-title {
+
+    margin: 0;
+
+    font-family: Arial, sans-serif;
+
+    font-size: clamp(28px, 6vw, 48px);
+
+    font-weight: 800;
+
+    letter-spacing: 1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #111,
+            #777,
+            #111,
+            #aaa,
+            #111
+        );
+
+    background-size: 300% auto;
+
+    -webkit-background-clip: text;
+    background-clip: text;
+
+    color: transparent;
+
+    animation:
+        titleMove
+        5s
+        linear
+        infinite;
+
+}
+
+
+@keyframes titleMove {
+
+    0% {
+        background-position: 0% center;
+    }
+
+    100% {
+        background-position: 300% center;
+    }
+
+}
+
+
+/* LINE */
+
+.education-line {
+
+    width: 80px;
+
+    height: 3px;
+
+    margin: 22px auto 28px;
+
+    border-radius: 20px;
+
+    background: #111;
+
+    animation:
+        lineAnimation
+        3s
+        ease-in-out
+        infinite;
+
+}
+
+
+@keyframes lineAnimation {
+
+    0%,100% {
+        width: 50px;
+        opacity: 0.35;
+    }
+
+    50% {
+        width: 130px;
+        opacity: 1;
+    }
+
+}
+
+
+/* PARAGRAPH */
+
+.education-text {
+
+    font-family: Arial, sans-serif;
+
+    font-size: 15px;
+
+    line-height: 2;
+
+    color: #555;
+
+    text-align: center;
+
+    margin: 0 auto;
+
+    animation:
+        paragraphFade
+        4s
+        ease-in-out
+        infinite;
+
+}
+
+
+@keyframes paragraphFade {
+
+    0%,100% {
+        color: #666;
+    }
+
+    50% {
+        color: #222;
+    }
+
+}
+
+
+/* BOTTOM WORDS */
+
+.education-bottom {
+
+    display: flex;
+
+    justify-content: center;
+
+    gap: 35px;
+
+    margin-top: 40px;
+
+    font-family: Arial, sans-serif;
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    letter-spacing: 3px;
+
+}
+
+
+.education-bottom span {
+
+    animation:
+        wordFloat
+        3s
+        ease-in-out
+        infinite;
+
+}
+
+
+.education-bottom span:nth-child(2) {
+    animation-delay: 0.5s;
+}
+
+.education-bottom span:nth-child(3) {
+    animation-delay: 1s;
+}
+
+
+@keyframes wordFloat {
+
+    0%,100% {
+
+        opacity: 0.35;
+
+        transform:
+            translateY(0);
+
+    }
+
+    50% {
+
+        opacity: 1;
+
+        transform:
+            translateY(-5px);
+
+    }
+
+}
+
+
+/* PHONE */
+
+@media (max-width:600px) {
+
+    .education-value {
+
+        padding:
+            60px 18px;
+
+        margin-top: 40px;
+
+    }
+
+    .education-text {
+
+        font-size: 13px;
+
+        line-height: 1.9;
+
+    }
+
+    .education-bottom {
+
+        gap: 18px;
+
+        font-size: 9px;
+
+        letter-spacing: 2px;
+
+    }
+
+}
+
+</style>
+  <!-- ==========================================
+     EDUCATION & MONEY
+========================================== -->
+
+<section class="money-section">
+
+    <div class="money-glow"></div>
+
+    <div class="money-content">
+
+        <div class="money-label">
+            EDUCATION • MONEY • FUTURE
+        </div>
+
+        <h2 class="money-title">
+            Education Helps Build Your Future
+        </h2>
+
+        <div class="money-line"></div>
+
+        <p class="money-text">
+            Education is not only about examinations and certificates.
+            Knowledge and useful skills can help people discover career
+            opportunities, manage money wisely, solve problems and build
+            a stronger future. Learning about money is also important
+            because the value of money can change over time. Inflation
+            affects the purchasing power of money, which means the same
+            amount of money may buy different amounts of goods and
+            services at different times. Understanding these ideas can
+            help us make better financial decisions in the future.
+        </p>
+
+
+        <!-- CURRENCY SELECTOR -->
+
+        <div class="currency-box">
+
+            <label for="currencySelect">
+                Select Currency
+            </label>
+
+            <select id="currencySelect"
+                    onchange="changeCurrency()">
+
+                <option value="LKR">
+                    Sri Lankan Rupee (LKR)
+                </option>
+
+                <option value="USD">
+                    US Dollar (USD)
+                </option>
+
+                <option value="EUR">
+                    Euro (EUR)
+                </option>
+
+                <option value="GBP">
+                    British Pound (GBP)
+                </option>
+
+                <option value="JPY">
+                    Japanese Yen (JPY)
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- MONEY EXAMPLE -->
+
+        <div class="money-card">
+
+            <div class="money-card-title">
+                Purchasing Power
+            </div>
+
+            <div class="money-amount"
+                 id="moneyAmount">
+                LKR 10,000
+            </div>
+
+            <p>
+                Inflation can reduce the purchasing power of money
+                over time. The example below is for learning purposes.
+            </p>
+
+        </div>
+
+
+        <!-- CHART -->
+
+        <div class="inflation-card">
+
+            <div class="chart-header">
+
+                <div>
+                    <h3>
+                        Inflation Trend
+                    </h3>
+
+                    <p id="chartCurrency">
+                        Sri Lanka • Example data
+                    </p>
+                </div>
+
+                <div class="chart-percent">
+                    %
+                </div>
+
+            </div>
+
+            <div class="chart-area">
+
+                <div class="chart-y">
+
+                    <span>60</span>
+                    <span>45</span>
+                    <span>30</span>
+                    <span>15</span>
+                    <span>0</span>
+
+                </div>
+
+                <div class="chart">
+
+                    <div class="grid-line g1"></div>
+                    <div class="grid-line g2"></div>
+                    <div class="grid-line g3"></div>
+                    <div class="grid-line g4"></div>
+
+                    <svg
+                        viewBox="0 0 500 230"
+                        preserveAspectRatio="none">
+
+                        <polyline
+                            id="inflationLine"
+                            points="
+                            10,210
+                            105,205
+                            200,190
+                            295,20
+                            390,200
+                            490,195
+                            "
+                        />
+
+                    </svg>
+
+                    <div class="chart-dots">
+
+                        <span style="left:2%;top:90%;"></span>
+
+                        <span style="left:21%;top:88%;"></span>
+
+                        <span style="left:40%;top:82%;"></span>
+
+                        <span style="left:59%;top:9%;"></span>
+
+                        <span style="left:78%;top:87%;"></span>
+
+                        <span style="left:97%;top:85%;"></span>
+
+                    </div>
+
+                    <div class="chart-years">
+
+                        <span>2021</span>
+                        <span>2022</span>
+                        <span>2023</span>
+                        <span>2024</span>
+                        <span>2025</span>
+                        <span>2026</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <p class="chart-note">
+                Educational illustration. Historical inflation
+                figures should be updated from official statistics
+                before publishing as factual data.
+            </p>
+
+        </div>
+
+
+        <div class="money-bottom">
+
+            <span>LEARN</span>
+            <span>PLAN</span>
+            <span>BUILD</span>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<style>
+
+/* ==========================================
+   MONEY SECTION
+========================================== */
+
+.money-section {
+
+    position: relative;
+
+    width: 100%;
+
+    padding: 80px 18px;
+
+    margin-top: 60px;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffffff,
+            #f5f5f5,
+            #ffffff
+        );
+
+    border-top:
+        1px solid rgba(0,0,0,0.08);
+
+}
+
+
+.money-glow {
+
+    position: absolute;
+
+    width: 350px;
+    height: 350px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(0,0,0,0.09),
+            transparent 70%
+        );
+
+    left: 50%;
+    top: 50%;
+
+    transform:
+        translate(-50%,-50%);
+
+    animation:
+        moneyGlow 7s
+        ease-in-out
+        infinite;
+
+}
+
+
+@keyframes moneyGlow {
+
+    0%,100% {
+        transform:
+            translate(-50%,-50%)
+            scale(.7);
+
+        opacity:.35;
+    }
+
+    50% {
+        transform:
+            translate(-50%,-50%)
+            scale(1.3);
+
+        opacity:.8;
+    }
+
+}
+
+
+.money-content {
+
+    position: relative;
+
+    z-index: 2;
+
+    max-width: 850px;
+
+    margin: auto;
+
+    text-align: center;
+
+}
+
+
+.money-label {
+
+    font-family: Arial,sans-serif;
+
+    font-size: 10px;
+
+    letter-spacing: 4px;
+
+    color: #888;
+
+    font-weight: bold;
+
+    animation:
+        moneyFade 3s
+        ease-in-out
+        infinite;
+
+}
+
+
+@keyframes moneyFade {
+
+    0%,100% {
+        opacity:.4;
+    }
+
+    50% {
+        opacity:1;
+    }
+
+}
+
+
+.money-title {
+
+    margin-top: 14px;
+
+    font-family: Arial,sans-serif;
+
+    font-size:
+        clamp(27px,6vw,46px);
+
+    font-weight: 800;
+
+    color: #111;
+
+    animation:
+        moneyTitle 4s
+        ease-in-out
+        infinite;
+
+}
+
+
+@keyframes moneyTitle {
+
+    0%,100% {
+        opacity:.65;
+        letter-spacing:0;
+    }
+
+    50% {
+        opacity:1;
+        letter-spacing:1px;
+    }
+
+}
+
+
+.money-line {
+
+    width:70px;
+
+    height:3px;
+
+    margin:
+        20px auto 28px;
+
+    background:#111;
+
+    border-radius:20px;
+
+    animation:
+        moneyLine 3s
+        ease-in-out
+        infinite;
+
+}
+
+
+@keyframes moneyLine {
+
+    0%,100% {
+        width:50px;
+    }
+
+    50% {
+        width:130px;
+    }
+
+}
+
+
+.money-text {
+
+    font-family:Arial,sans-serif;
+
+    font-size:14px;
+
+    line-height:2;
+
+    color:#555;
+
+}
+
+
+.currency-box {
+
+    margin:
+        35px auto 20px;
+
+    width:100%;
+
+    max-width:350px;
+
+    text-align:left;
+
+}
+
+
+.currency-box label {
+
+    display:block;
+
+    font-family:Arial,sans-serif;
+
+    font-size:11px;
+
+    font-weight:bold;
+
+    color:#555;
+
+    margin-bottom:7px;
+
+}
+
+
+.currency-box select {
+
+    width:100%;
+
+    height:45px;
+
+    border:1px solid #ddd;
+
+    border-radius:10px;
+
+    padding:0 12px;
+
+    background:white;
+
+    font-size:13px;
+
+    outline:none;
+
+}
+
+
+/* MONEY CARD */
+
+.money-card {
+
+    width:100%;
+
+    max-width:500px;
+
+    margin:20px auto;
+
+    padding:25px;
+
+    background:white;
+
+    border-radius:18px;
+
+    box-shadow:
+        0 10px 35px
+        rgba(0,0,0,.10);
+
+    animation:
+        moneyCard 4s
+        ease-in-out
+        infinite;
+
+}
+
+
+@keyframes moneyCard {
+
+    0%,100% {
+        transform:translateY(0);
+    }
+
+    50% {
+        transform:translateY(-5px);
+    }
+
+}
+
+
+.money-card-title {
+
+    font-size:11px;
+
+    color:#888;
+
+    letter-spacing:2px;
+
+}
+
+
+.money-amount {
+
+    margin-top:8px;
+
+    font-size:30px;
+
+    font-weight:800;
+
+    color:#111;
+
+}
+
+
+.money-card p {
+
+    margin-top:10px;
+
+    font-size:11px;
+
+    line-height:1.7;
+
+    color:#777;
+
+}
+
+
+/* ==========================================
+   INFLATION CHART
+========================================== */
+
+.inflation-card {
+
+    width:100%;
+
+    max-width:700px;
+
+    margin:30px auto;
+
+    padding:25px 18px;
+
+    background:#fff;
+
+    border-radius:20px;
+
+    box-shadow:
+        0 12px 40px
+        rgba(0,0,0,.12);
+
+}
+
+
+.chart-header {
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    text-align:left;
+
+    margin-bottom:20px;
+
+}
+
+
+.chart-header h3 {
+
+    font-family:Arial,sans-serif;
+
+    font-size:18px;
+
+    color:#111;
+
+}
+
+
+.chart-header p {
+
+    margin-top:4px;
+
+    font-size:10px;
+
+    color:#888;
+
+}
+
+
+.chart-percent {
+
+    font-size:25px;
+
+    font-weight:800;
+
+    color:#aaa;
+
+}
+
+
+.chart-area {
+
+    display:flex;
+
+    height:250px;
+
+}
+
+
+.chart-y {
+
+    width:30px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:space-between;
+
+    padding-bottom:35px;
+
+    font-size:9px;
+
+    color:#999;
+
+}
+
+
+.chart {
+
+    position:relative;
+
+    flex:1;
+
+    height:100%;
+
+}
+
+
+.grid-line {
+
+    position:absolute;
+
+    left:0;
+
+    width:100%;
+
+    height:1px;
+
+    background:#eee;
+
+}
+
+
+.g1 { top:10%; }
+.g2 { top:30%; }
+.g3 { top:50%; }
+.g4 { top:70%; }
+
+
+.chart svg {
+
+    position:absolute;
+
+    left:0;
+
+    top:0;
+
+    width:100%;
+
+    height:calc(100% - 35px);
+
+    overflow:visible;
+
+}
+
+
+.chart svg polyline {
+
+    fill:none;
+
+    stroke:#111;
+
+    stroke-width:4;
+
+    stroke-linecap:round;
+
+    stroke-linejoin:round;
+
+    stroke-dasharray:1000;
+
+    stroke-dashoffset:1000;
+
+    animation:
+        drawInflation
+        3s
+        ease-out
+        forwards;
+
+}
+
+
+@keyframes drawInflation {
+
+    to {
+        stroke-dashoffset:0;
+    }
+
+}
+
+
+.chart-dots span {
+
+    position:absolute;
+
+    width:9px;
+
+    height:9px;
+
+    border-radius:50%;
+
+    background:#111;
+
+    transform:
+        translate(-50%,-50%);
+
+    animation:
+        dotPulse 2s
+        ease-in-out
+        infinite;
+
+}
+
+
+@keyframes dotPulse {
+
+    0%,100% {
+        transform:
+            translate(-50%,-50%)
+            scale(.8);
+
+    }
+
+    50% {
+        transform:
+            translate(-50%,-50%)
+            scale(1.4);
+
+    }
+
+}
+
+
+.chart-years {
+
+    position:absolute;
+
+    left:0;
+
+    bottom:0;
+
+    width:100%;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    font-size:9px;
+
+    color:#888;
+
+}
+
+
+.chart-note {
+
+    margin-top:20px;
+
+    font-size:10px;
+
+    line-height:1.6;
+
+    color:#999;
+
+    text-align:left;
+
+}
+
+
+/* BOTTOM */
+
+.money-bottom {
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:35px;
+
+    margin-top:35px;
+
+    font-family:Arial,sans-serif;
+
+    font-size:10px;
+
+    font-weight:bold;
+
+    letter-spacing:3px;
+
+}
+
+
+.money-bottom span {
+
+    animation:
+        moneyWords 3s
+        ease-in-out
+        infinite;
+
+}
+
+
+.money-bottom span:nth-child(2) {
+    animation-delay:.5s;
+}
+
+.money-bottom span:nth-child(3) {
+    animation-delay:1s;
+}
+
+
+@keyframes moneyWords {
+
+    0%,100% {
+        opacity:.35;
+        transform:translateY(0);
+    }
+
+    50% {
+        opacity:1;
+        transform:translateY(-5px);
+    }
+
+}
+
+
+/* PHONE */
+
+@media(max-width:600px) {
+
+    .money-section {
+        padding:60px 15px;
+    }
+
+    .money-text {
+        font-size:13px;
+        line-height:1.9;
+    }
+
+    .inflation-card {
+        padding:20px 10px;
+    }
+
+    .money-bottom {
+        gap:18px;
+    }
+
+}
+
+</style>
+
+
+<script>
+
+function changeCurrency() {
+
+    const currency =
+        document.getElementById(
+            "currencySelect"
+        ).value;
+
+    const amount =
+        document.getElementById(
+            "moneyAmount"
+        );
+
+    const chartCurrency =
+        document.getElementById(
+            "chartCurrency"
+        );
+
+
+    const data = {
+
+        LKR: {
+            amount: "LKR 10,000",
+            name: "Sri Lanka"
+        },
+
+        USD: {
+            amount: "USD 100",
+            name: "United States"
+        },
+
+        EUR: {
+            amount: "EUR 100",
+            name: "Euro Area"
+        },
+
+        GBP: {
+            amount: "GBP 100",
+            name: "United Kingdom"
+        },
+
+        JPY: {
+            amount: "JPY 10,000",
+            name: "Japan"
+        }
+
+    };
+
+
+    amount.textContent =
+        data[currency].amount;
+
+
+    chartCurrency.textContent =
+        data[currency].name +
+        " • Example data";
+
+}
+
+</script>
+<!-- ==========================================
+     WEBSITE CREATOR / FOOTER
+========================================== -->
+
+<footer class="creator-footer">
+
+    <div class="creator-content">
+
+        <div class="creator-photo-wrap"
+             onclick="openCreatorPhoto()">
+
+            <img
+                src="kavi.jpg"
+                alt="Kavindu Dulaj"
+                class="creator-photo">
+
+        </div>
+
+        <div class="creator-info">
+
+            <div class="creator-label">
+                CREATED BY
+            </div>
+
+            <h2>
+                Kavindu Dulaj
+            </h2>
+
+            <p>
+                Age : 18
+            </p>
+
+            <p>
+                Sri Lanka 🇱🇰
+            </p>
+
+            <p class="creator-about">
+                Creator of Paper Hub
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="footer-line"></div>
+
+    <p class="copyright">
+        © 2026 Paper Hub • Created with passion
+    </p>
+
+</footer>
+
+
+<!-- ==========================================
+     CREATOR PHOTO POPUP
+========================================== -->
+
+<div id="creatorPhotoPopup"
+     onclick="closeCreatorPhoto()">
+
+    <div class="creator-photo-large-box"
+         onclick="event.stopPropagation()">
+
+        <button
+            class="creator-photo-close"
+            onclick="closeCreatorPhoto()">
+            ×
+        </button>
+
+        <img
+            src="/kavi.jpg"
+            alt="Kavindu Dulaj">
+
+        <h3>
+            Kavindu Dulaj
+        </h3>
+
+        <p>
+            Creator • Paper Hub 🇱🇰
+        </p>
+
+    </div>
+
+</div>
+
+
+<style>
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.creator-footer {
+
+    width: 100%;
+
+    min-height: 260px;
+
+    background: #000000;
+
+    color: #ffffff;
+
+    padding: 45px 20px 25px;
+
+    font-family: Arial, sans-serif;
+
+    position: relative;
+
+    overflow: hidden;
+
+}
+
+
+/* SOFT BACKGROUND ANIMATION */
+
+.creator-footer::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 280px;
+    height: 280px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(255,255,255,0.10),
+            transparent 70%
+        );
+
+    left: -100px;
+    top: -100px;
+
+    animation:
+        footerGlow 6s ease-in-out infinite;
+
+}
+
+
+@keyframes footerGlow {
+
+    0%,100% {
+        transform: scale(0.8);
+        opacity: .4;
+    }
+
+    50% {
+        transform: scale(1.4);
+        opacity: .8;
+    }
+
+}
+
+
+/* CONTENT */
+
+.creator-content {
+
+    position: relative;
+
+    z-index: 2;
+
+    max-width: 500px;
+
+    margin: auto;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 20px;
+
+}
+
+
+/* PHOTO */
+
+.creator-photo-wrap {
+
+    width: 92px;
+    height: 92px;
+
+    min-width: 92px;
+
+    border-radius: 50%;
+
+    padding: 3px;
+
+    background: #ffffff;
+
+    cursor: pointer;
+
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease;
+
+    animation:
+        creatorFloat 4s ease-in-out infinite;
+
+}
+
+
+.creator-photo-wrap:hover {
+
+    transform:
+        scale(1.08);
+
+    box-shadow:
+        0 0 30px
+        rgba(255,255,255,.35);
+
+}
+
+
+.creator-photo-wrap:active {
+
+    transform:
+        scale(.95);
+
+}
+
+
+.creator-photo {
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+    display: block;
+
+}
+
+
+@keyframes creatorFloat {
+
+    0%,100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+
+}
+
+
+/* INFORMATION */
+
+.creator-info {
+
+    text-align: left;
+
+}
+
+
+.creator-label {
+
+    font-size: 8px;
+
+    letter-spacing: 3px;
+
+    color: #888888;
+
+    margin-bottom: 6px;
+
+}
+
+
+.creator-info h2 {
+
+    margin: 0 0 7px;
+
+    font-size: 20px;
+
+    color: #ffffff;
+
+}
+
+
+.creator-info p {
+
+    margin: 3px 0;
+
+    font-size: 11px;
+
+    color: #cccccc;
+
+}
+
+
+.creator-info .creator-about {
+
+    margin-top: 8px;
+
+    color: #888888;
+
+}
+
+
+/* LINE */
+
+.footer-line {
+
+    position: relative;
+
+    z-index: 2;
+
+    width: 80%;
+
+    max-width: 450px;
+
+    height: 1px;
+
+    background: rgba(255,255,255,.15);
+
+    margin: 32px auto 15px;
+
+}
+
+
+/* COPYRIGHT */
+
+.copyright {
+
+    position: relative;
+
+    z-index: 2;
+
+    margin: 0;
+
+    text-align: center;
+
+    font-size: 9px;
+
+    letter-spacing: .5px;
+
+    color: #777777;
+
+}
+
+
+/* ==========================================
+   PHOTO POPUP
+========================================== */
+
+#creatorPhotoPopup {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 9999999;
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+
+    background:
+        rgba(0,0,0,.82);
+
+    backdrop-filter: blur(8px);
+
+    -webkit-backdrop-filter: blur(8px);
+
+}
+
+
+#creatorPhotoPopup.show {
+
+    display: flex;
+
+    animation:
+        popupFade .3s ease;
+
+}
+
+
+@keyframes popupFade {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+
+.creator-photo-large-box {
+
+    position: relative;
+
+    width: min(330px, 85vw);
+
+    padding: 25px;
+
+    border-radius: 22px;
+
+    background: #111111;
+
+    text-align: center;
+
+    box-shadow:
+        0 20px 70px
+        rgba(0,0,0,.6);
+
+    animation:
+        photoZoom .35s
+        cubic-bezier(.2,.8,.2,1);
+
+}
+
+
+@keyframes photoZoom {
+
+    from {
+        transform:
+            scale(.65);
+        opacity: 0;
+    }
+
+    to {
+        transform:
+            scale(1);
+        opacity: 1;
+    }
+
+}
+
+
+.creator-photo-large-box img {
+
+    width: 220px;
+    height: 220px;
+
+    max-width: 70vw;
+    max-height: 70vw;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+    border: 4px solid #ffffff;
+
+}
+
+
+.creator-photo-large-box h3 {
+
+    margin:
+        18px 0 5px;
+
+    color: #ffffff;
+
+    font-size: 19px;
+
+}
+
+
+.creator-photo-large-box p {
+
+    margin: 0;
+
+    color: #999999;
+
+    font-size: 11px;
+
+}
+
+
+/* CLOSE */
+
+.creator-photo-close {
+
+    position: absolute;
+
+    top: 8px;
+    right: 10px;
+
+    width: 35px;
+    height: 35px;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: #ffffff;
+
+    color: #000000;
+
+    font-size: 24px;
+
+    cursor: pointer;
+
+}
+
+
+/* PHONE */
+
+@media (max-width: 600px) {
+
+    .creator-footer {
+
+        min-height: 240px;
+
+        padding:
+            38px 15px 22px;
+
+    }
+
+    .creator-content {
+
+        gap: 15px;
+
+    }
+
+    .creator-photo-wrap {
+
+        width: 78px;
+        height: 78px;
+        min-width: 78px;
+
+    }
+
+    .creator-info h2 {
+
+        font-size: 17px;
+
+    }
+
+}
+
+
+/* SMALL PHONE */
+
+@media (max-width: 350px) {
+
+    .creator-content {
+
+        flex-direction: column;
+
+        text-align: center;
+
+    }
+
+    .creator-info {
+
+        text-align: center;
+
+    }
+
+}
+
+</style>
+
+
+<script>
+
+/* ==========================================
+   CREATOR PHOTO
+========================================== */
+
+function openCreatorPhoto() {
+
+    document
+        .getElementById(
+            "creatorPhotoPopup"
+        )
+        .classList.add("show");
+
+}
+
+
+function closeCreatorPhoto() {
+
+    document
+        .getElementById(
+            "creatorPhotoPopup"
+        )
+        .classList.remove("show");
+
+}
+
+</script>
+     
+</body>
+
+</html>
